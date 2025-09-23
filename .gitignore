@@ -1,0 +1,5 @@
+# Dependencies
+/backend/node_modules
+
+# Environment Variables
+/backend/.env
