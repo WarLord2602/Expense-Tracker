@@ -1,23 +1,20 @@
 import jwt from 'jsonwebtoken';
 
 const authMiddleware = (req, res, next) => {
-    // 1. Get token from the 'Authorization' header
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Format is "Bearer TOKEN"
+    const token = authHeader && authHeader.split(' ')[1]; 
 
     if (!token) {
-        return res.sendStatus(401); // Unauthorized if no token is provided
+        return res.sendStatus(401); 
     }
 
-    // 2. Verify the token
     jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
         if (err) {
-            return res.sendStatus(403); // Forbidden if token is invalid
+            return res.sendStatus(403); 
         }
 
-        // 3. If valid, attach user ID to the request object
         req.userId = user.userId;
-        next(); // Proceed to the next function (the actual route handler)
+        next();
     });
 };
 
