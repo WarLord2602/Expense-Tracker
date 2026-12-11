@@ -3,7 +3,7 @@ const API_BASE_URL = 'http://localhost:3000';
 const token = localStorage.getItem('authToken');
 
 // --- Global Variables & Constants ---
-let expensesCache = []; // A cache to hold the expenses, to avoid re-fetching constantly
+let expensesCache = []; 
 let categoryChart = null,
     spendingLineChart = null,
     categoryBarChart = null;
@@ -17,7 +17,6 @@ const CATEGORIES = [
     "Other",
 ];
 
-// NEW Professional Chart Color Palette
 const CHART_COLORS = [
     "#34568B",
     "#28A745",
@@ -29,16 +28,14 @@ const CHART_COLORS = [
 ];
 
 $(document).ready(function () {
-    // 1. Protect the route: Check for auth token
     if (!token) {
         window.location.href = 'login.html';
         return;
     }
 
-    // 2. Initial setup
     initializeUI();
     addEventListeners();
-    fetchAndDisplayExpenses(); // Initial data fetch
+    fetchAndDisplayExpenses();
 });
 
 // --- API Communication ---
@@ -59,7 +56,6 @@ async function apiRequest(endpoint, method = 'GET', body = null) {
 
     if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
-            // If token is invalid/expired, log out the user
             localStorage.removeItem('authToken');
             window.location.href = 'login.html';
         }
@@ -67,7 +63,6 @@ async function apiRequest(endpoint, method = 'GET', body = null) {
         throw new Error(errorData.message || `API request failed with status ${response.status}`);
     }
 
-    // For DELETE requests, there might not be a JSON body to parse
     if (method === 'DELETE') {
         return;
     }
@@ -110,7 +105,7 @@ async function handleExpenseFormSubmit(e) {
             await apiRequest('/api/expenses', 'POST', expenseData);
         }
         $("#addExpenseModal").modal("hide");
-        fetchAndDisplayExpenses(); // Re-fetch all data to show changes
+        fetchAndDisplayExpenses(); 
     } catch (error) {
         console.error('Failed to save expense:', error);
         alert(error.message);
@@ -128,7 +123,7 @@ function handleEditClick() {
     $("#expense-id").val(expense.id);
     $("#expense-description").val(expense.description);
     $("#expense-amount").val(expense.amount);
-    $("#expense-date").val(new Date(expense.date).toISOString().split("T")[0]); // Format date correctly
+    $("#expense-date").val(new Date(expense.date).toISOString().split("T")[0]); 
     $("#expense-category").val(expense.category);
     $("#expense-source").val(expense.source);
 
@@ -142,7 +137,7 @@ async function handleDeleteClick() {
 
     try {
         await apiRequest(`/api/expenses/${expenseId}`, 'DELETE');
-        fetchAndDisplayExpenses(); // Re-fetch all data to show changes
+        fetchAndDisplayExpenses(); 
     } catch (error) {
         console.error('Failed to delete expense:', error);
         alert(error.message);
@@ -151,7 +146,6 @@ async function handleDeleteClick() {
 
 // --- Initializers ---
 function initializeUI() {
-    // Populate category dropdowns
     const categoryOptions = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
     $("#expense-category").html('<option value="" disabled selected>Select a category</option>' + categoryOptions);
     $("#filter-category").append(categoryOptions);
@@ -199,7 +193,7 @@ function addEventListeners() {
         displayExpenses
     );
 
-    // Add logout listener
+    // logout listener
     $("#logout-btn").on("click", () => {
         localStorage.removeItem('authToken');
         window.location.href = 'login.html';
@@ -226,16 +220,13 @@ function addEventListeners() {
         handleDeleteRecurringClick
     );
     $("#generate-report-btn").on("click", updateReports);
-
-    // ADD/UPDATE these listeners for the recurring modal
     $('#recurringExpensesModal').on('show.bs.modal', displayRecurringExpenses);
     $("#recurring-list-container").on("click", ".delete-recurring-btn", handleDeleteRecurringClick);
 
-    // ADD THIS LOGOUT LISTENER
+    // LOGOUT LISTENER
     $("#logout-btn").on("click", () => {
         // Remove the token from storage
         localStorage.removeItem('authToken');
-        // Redirect to the login page
         window.location.href = 'login.html';
     });
 
@@ -249,12 +240,11 @@ function switchView(view) {
         $("#dashboard-section").removeClass("d-none");
         $("#reports-section").addClass("d-none");
         $("#nav-dashboard").addClass("active");
-    } else { // This is the "reports" view
+    } else { 
         $("#dashboard-section").addClass("d-none");
         $("#reports-section").removeClass("d-none");
         $("#nav-reports").addClass("active");
 
-        // Automatically generate the report when switching to the view
         updateReports();
     }
 }
@@ -282,14 +272,12 @@ const getBudget = () =>
 const saveBudget = (amount) =>
     localStorage.setItem("monthlyBudget", amount);
 
-// --- Core Logic: Expenses ---
-// Replace this entire function in script.js
+// --- Expenses ---
 async function handleExpenseFormSubmit(e) {
     e.preventDefault();
     const expenseId = $("#expense-id").val();
     const isRecurring = $("#expense-recurring-check").is(":checked");
 
-    // This block handles UPDATING a regular expense and then exits.
     if (expenseId) {
         const expenseData = {
             description: $("#expense-description").val(),
@@ -309,10 +297,8 @@ async function handleExpenseFormSubmit(e) {
         return;
     }
 
-    // This block handles CREATING a new expense (either regular or recurring)
     try {
         if (isRecurring) {
-            // --- IF RECURRING IS CHECKED ---
             const recurringData = {
                 description: $("#expense-description").val(),
                 amount: parseFloat($("#expense-amount").val()),
@@ -323,7 +309,6 @@ async function handleExpenseFormSubmit(e) {
             };
             await apiRequest('/api/recurring', 'POST', recurringData);
         } else {
-            // --- IF RECURRING IS NOT CHECKED ---
             const expenseData = {
                 description: $("#expense-description").val(),
                 amount: parseFloat($("#expense-amount").val()),
@@ -335,7 +320,7 @@ async function handleExpenseFormSubmit(e) {
         }
         
         $("#addExpenseModal").modal("hide");
-        fetchAndDisplayExpenses(); // Refresh the main dashboard list
+        fetchAndDisplayExpenses(); 
 
     } catch (error) {
         console.error('Failed to save expense:', error);
@@ -399,7 +384,7 @@ async function handleDeleteClick() {
     }
 }
 
-// --- Core Logic: Recurring Expenses ---
+// Recurring Expenses 
 async function processRecurringExpenses() {
     let recurring = getFromLS("recurringExpenses");
     let expenses = getFromLS("expenses");
@@ -445,7 +430,6 @@ async function processRecurringExpenses() {
     }
 }
 
-// Replace the old function in script.js
 async function displayRecurringExpenses() {
     const container = $("#recurring-list-container");
     try {
@@ -476,7 +460,6 @@ async function displayRecurringExpenses() {
     }
 }
 
-// Add this new function to script.js
 async function handleDeleteRecurringClick() {
     if (!confirm("Are you sure? This will stop future automatic expenses.")) return;
     
@@ -484,7 +467,6 @@ async function handleDeleteRecurringClick() {
     
     try {
         await apiRequest(`/api/recurring/${recurringId}`, 'DELETE');
-        // Refresh the list after deleting
         displayRecurringExpenses();
     } catch (error) {
         console.error('Failed to delete recurring expense:', error);
@@ -538,19 +520,14 @@ function displayExpenses() {
 
 
 function updateDashboard() {
-    // Note: Budget logic still needs to be moved to the backend
     const budget = parseFloat(localStorage.getItem("monthlyBudget")) || 0;
 
-    // --- ROBUST DATE FILTERING ---
     const now = new Date();
-    // Get the current month in YYYY-MM format (e.g., "2025-09")
     const currentMonthStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 
     const monthExpenses = expensesCache.filter(ex =>
-        // Compare the first 7 characters of the date string
         ex.date.substring(0, 7) === currentMonthStr
     );
-    // --- END OF FIX ---
 
     const totalMonthExpense = monthExpenses.reduce((sum, ex) => sum + parseFloat(ex.amount), 0);
     $("#total-expenses").text(`₹${totalMonthExpense.toFixed(2)}`);
@@ -567,7 +544,6 @@ function updateDashboard() {
     else progressBar.addClass("bg-success");
 
     renderPieChart(monthExpenses);
-    // displayRecurringExpenses(); // This might need to be called elsewhere if it exists
 }
 
 async function updateReports() {
@@ -575,15 +551,12 @@ async function updateReports() {
     const endDate = $("#report-end-date").val();
 
     if (!startDate || !endDate) {
-        // Don't show an alert when the page first loads, just return silently.
         return;
     }
 
     try {
-        // Call the new report-specific endpoint with the dates as query parameters
         const reportData = await apiRequest(`/api/expenses/report?startDate=${startDate}&endDate=${endDate}`);
 
-        // Pass the fetched data directly to your chart-rendering functions
         renderSpendingLineChart(reportData);
         renderCategoryBarChart(reportData);
 
@@ -593,7 +566,6 @@ async function updateReports() {
     }
 }
 
-// --- Charting ---
 function renderPieChart(data) {
     const ctx = document.getElementById("categoryPieChart").getContext("2d");
     const categoryTotals = data.reduce((acc, ex) => {
@@ -614,7 +586,6 @@ function renderPieChart(data) {
     categoryChart = new Chart(ctx, {
         type: "doughnut",
         data: chartData,
-        // Pass the chart type to the options function
         options: getChartOptions('doughnut'),
     });
 }
@@ -622,7 +593,7 @@ function renderPieChart(data) {
 function renderSpendingLineChart(data) {
     const ctx = document
         .getElementById("spending-line-chart")
-        .getContext("2d"); // <-- Corrected to '2d'
+        .getContext("2d");
     const spendingByDate = data.reduce((acc, ex) => {
         const date = ex.date;
         acc[date] = (acc[date] || 0) + ex.amount;
@@ -658,12 +629,9 @@ function renderCategoryBarChart(data) {
     const ctx = document
         .getElementById("category-bar-chart")
         .getContext("2d");
-    // NEW ROBUST CODE
     const categoryTotals = data.reduce((acc, ex) => {
-        // This new line removes any character that isn't a number, decimal, or minus sign.
         const cleanAmount = parseFloat(String(ex.amount).replace(/[^0-9.-]+/g, ""));
 
-        // Add the cleaned amount to the total. If it's still invalid, add 0.
         acc[ex.category] = (acc[ex.category] || 0) + (cleanAmount || 0);
         return acc;
     }, {});
@@ -683,12 +651,11 @@ function renderCategoryBarChart(data) {
     categoryBarChart = new Chart(ctx, {
         type: "bar",
         data: chartData,
-        // Pass the chart type to the options function
         options: getChartOptions('bar'),
     });
 }
 
-function getChartOptions(chartType = 'bar') { // Add a chartType parameter
+function getChartOptions(chartType = 'bar') { 
     const isDark = $("html").attr("data-bs-theme") === "dark";
     const textColor = isDark ? "var(--theme-text)" : "var(--theme-text-muted)";
     const gridColor = isDark ? "var(--theme-border)" : "var(--theme-border)";
@@ -711,7 +678,6 @@ function getChartOptions(chartType = 'bar') { // Add a chartType parameter
         },
     };
 
-    // ONLY add scales if it's NOT a pie or doughnut chart
     if (chartType !== 'doughnut' && chartType !== 'pie') {
         options.scales = {
             y: {
@@ -731,7 +697,6 @@ function getChartOptions(chartType = 'bar') { // Add a chartType parameter
         };
     }
 
-    // Additional logic for time series can be added here if needed
     if (chartType === 'line') {
         if (!options.scales) options.scales = {};
         if (!options.scales.x) options.scales.x = {};
