@@ -2,7 +2,7 @@ const signupForm = document.getElementById('signup-form');
 const loginForm = document.getElementById('login-form');
 const errorMessageDiv = document.getElementById('error-message');
 
-// The base URL for our backend API
+// The base URL for backend API
 const API_BASE_URL = 'http://localhost:3000';
 
 // Function to display error messages
@@ -15,7 +15,7 @@ const displayError = (message) => {
 if (signupForm) {
     signupForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        errorMessageDiv.classList.add('d-none'); // Hide previous errors
+        errorMessageDiv.classList.add('d-none'); 
 
         const email = document.getElementById('email').value;
         const password = document.getElementById('password').value;
@@ -32,7 +32,6 @@ if (signupForm) {
                 throw new Error(errorData.message || 'Signup failed');
             }
 
-            // On successful signup, redirect to the login page
             window.location.href = 'login.html';
 
         } catch (error) {
