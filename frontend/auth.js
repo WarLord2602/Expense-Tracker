@@ -3,7 +3,7 @@ const loginForm = document.getElementById('login-form');
 const errorMessageDiv = document.getElementById('error-message');
 
 // The base URL for backend API
-const API_BASE_URL = 'http://localhost:3000';
+const API_BASE_URL = 'https://expense-tracker-backend-y0od.onrender.com/';
 
 // Function to display error messages
 const displayError = (message) => {
