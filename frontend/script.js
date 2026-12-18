@@ -221,7 +221,6 @@ function addEventListeners() {
     );
     $("#generate-report-btn").on("click", updateReports);
     $('#recurringExpensesModal').on('show.bs.modal', displayRecurringExpenses);
-    $("#recurring-list-container").on("click", ".delete-recurring-btn", handleDeleteRecurringClick);
 
     // LOGOUT LISTENER
     $("#logout-btn").on("click", () => {
@@ -596,7 +595,7 @@ function renderSpendingLineChart(data) {
         .getContext("2d");
     const spendingByDate = data.reduce((acc, ex) => {
         const date = ex.date;
-        acc[date] = (acc[date] || 0) + ex.amount;
+        acc[date] = (acc[date] || 0) + parseFloat(ex.amount);
         return acc;
     }, {});
 
@@ -621,7 +620,7 @@ function renderSpendingLineChart(data) {
     spendingLineChart = new Chart(ctx, {
         type: "line",
         data: chartData,
-        options: getChartOptions(true),
+        options: getChartOptions('line'),
     });
 }
 
