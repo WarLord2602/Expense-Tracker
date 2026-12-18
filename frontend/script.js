@@ -1,5 +1,5 @@
 // The base URL for our backend API
-const API_BASE_URL = 'https://expense-tracker-backend-y0od.onrender.com/';
+const API_BASE_URL = 'https://expense-tracker-backend-y0od.onrender.com';
 const token = localStorage.getItem('authToken');
 
 // --- Global Variables & Constants ---
