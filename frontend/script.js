@@ -739,7 +739,7 @@ function resetFilters() {
 }
 
 function exportToCSV() {
-    const expenses = getFromLS("expenses");
+    const expenses = expensesCache;
     if (expenses.length === 0) {
         alert("No expenses to export.");
         return;
